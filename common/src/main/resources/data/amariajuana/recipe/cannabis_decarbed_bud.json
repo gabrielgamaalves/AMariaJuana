@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 300,
+  "experience": 0.35,
+  "ingredient": {
+    "item": "amariajuana:cannabis_ground_flower"
+  },
+  "result": {
+    "id": "amariajuana:cannabis_decarbed_bud"
+  }
+}

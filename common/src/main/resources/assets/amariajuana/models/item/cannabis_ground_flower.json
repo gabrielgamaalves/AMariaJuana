@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "amariajuana:item/cannabis_ground_flower"
+  }
+}

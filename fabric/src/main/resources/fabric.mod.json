@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "amariajuana",
+  "version": "${version}",
+  "name": "A Maria Juana",
+  "description": "Mod multiplataforma para Fabric e NeoForge, construído com Architectury.",
+  "authors": [
+    "Gabriel Gama"
+  ],
+  "license": "All Rights Reserved",
+  "icon": "assets/amariajuana/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.gabrielgamaalves.amariajuana.fabric.AMariaJuanaFabric"
+    ],
+    "client": [
+      "com.gabrielgamaalves.amariajuana.fabric.client.AMariaJuanaFabricClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "architectury": ">=13.0.11",
+    "fabric-api": ">=0.116.17"
+  }
+}
