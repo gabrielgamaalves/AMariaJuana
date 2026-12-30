@@ -1,10 +1,18 @@
 package com.gabrielgamaalves.amariajuana.item;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 import com.gabrielgamaalves.amariajuana.data.SmokeSavedData;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+
+import com.gabrielgamaalves.amariajuana.registry.ModSounds;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -20,13 +28,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class JointItem extends Item {
-    public static final int MAX_USES = 20;
+    public static final int MAX_USES = 12;
 
-    public static final int USE_DURATION = 20;
-    private static final int COOLDOWN_TICKS = 20;
+    public static final int USE_DURATION = 40; // 2
+    private static final int COOLDOWN_TICKS = 70; // 3.5
 
     private static final int SMOKE_MIN = 3;
     private static final int SMOKE_MAX = 12;
+
+    private static final int STREAK_TIMEOUT_TICKS = (COOLDOWN_TICKS + USE_DURATION) * 4;
+    private static final Map<UUID, SmokeStreak> SMOKE_STREAKS = new ConcurrentHashMap<>();
+
+    private record SmokeStreak(int count, long lastTick) {
+    }
 
     public JointItem(Item.Properties properties) {
         super(properties);
@@ -35,6 +49,11 @@ public class JointItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         player.startUsingItem(hand);
+
+        if (level instanceof ServerLevel server) {
+            playSoundPlayer(server, player, ModSounds.SMOKING.get());
+        }
+
         return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
@@ -49,27 +68,29 @@ public class JointItem extends Item {
     }
 
     @Override
+    public SoundEvent getBreakingSound() {
+        return ModSounds.DISCARD.get();
+    }
+
+    @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
         int ticks = USE_DURATION - timeLeft;
         if (ticks <= 0) {
             return;
         }
 
-        boolean complete = ticks > (USE_DURATION / 3);
-
-        puff(level, entity, ticks);
-        finishPull(stack, entity, complete);
+        finishPull(stack, entity, level, ticks);
     }
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
-        puff(level, entity, USE_DURATION);
-        finishPull(stack, entity, true);
-
+        finishPull(stack, entity, level, USE_DURATION);
         return stack;
     }
 
-    private static void finishPull(ItemStack stack, LivingEntity entity, boolean complete) {
+    private static void finishPull(ItemStack stack, LivingEntity entity, Level level, int ticks) {
+        puff(level, entity, ticks);
+
         if (entity instanceof Player player) {
             player.getCooldowns().addCooldown(stack.getItem(), COOLDOWN_TICKS);
         }
@@ -78,23 +99,34 @@ public class JointItem extends Item {
                 ? EquipmentSlot.MAINHAND
                 : EquipmentSlot.OFFHAND;
 
-        if (complete) {
-            stack.hurtAndBreak(1, entity, slot);
-//            if (entity instanceof ServerPlayer player) {
-//                SmokeSavedData.recordPuff(player);
-//
-//                int puffsInLast30Seconds = SmokeSavedData.getPuffsInLastSeconds(player, 30);
-//                int intensityHigh = SmokeSavedData.getIntensityHigh(player);
-//
-//                if (puffsInLast30Seconds == 4 && intensityHigh == 0) { /** Inicio do efeito */
-//                    SmokeSavedData.setIntensityHigh(player, 1);
-//                }
-//            }
-        }
+        boolean partial_smoked = ticks > (USE_DURATION / 3);
+        boolean complete_smoked = ticks >= USE_DURATION;
 
-//        if (entity instanceof ServerPlayer player) {
-//            System.out.println("Puffs nos ultimos 30s: " + SmokeSavedData.getPuffsInLastSeconds(player, 30));
-//        }
+        if (entity instanceof ServerPlayer player && partial_smoked) {
+            stack.hurtAndBreak(1, entity, slot);
+            SmokeSavedData.recordPuff(player);
+
+            if (level instanceof ServerLevel server) {
+                long gameTime = server.getServer().overworld().getGameTime();
+                UUID id = player.getUUID();
+                SmokeStreak previous = SMOKE_STREAKS.get(id);
+                int streak = previous != null && gameTime - previous.lastTick() <= STREAK_TIMEOUT_TICKS
+                        ? previous.count() + 1
+                        : 1;
+
+                if (streak >= 3) {
+                    SMOKE_STREAKS.remove(id);
+                    System.out.println("SMOKING_COUGH");
+
+                    player.getCooldowns().addCooldown(stack.getItem(), COOLDOWN_TICKS + 20);
+                    playSoundPlayer(server, player, ModSounds.SMOKING_COUGH.get());
+                }
+                else {
+                    SMOKE_STREAKS.put(id, new SmokeStreak(streak, gameTime));
+                    playSoundPlayer(server, player, ModSounds.EXHALE.get());
+                }
+            }
+        }
     }
 
     private static void puff(Level level, LivingEntity entity, int ticks) {
@@ -112,5 +144,10 @@ public class JointItem extends Item {
 
         server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                 x, y, z, count, 0.1, 0.1, 0.1, 0.01);
+    }
+
+    private static void playSoundPlayer(ServerLevel server, Player player, SoundEvent sound) {
+        server.playSound(null, player.getX(), player.getEyeY(), player.getZ(),
+                sound, SoundSource.PLAYERS, 1.0F, 1.0F);
     }
 }
