@@ -1,0 +1,22 @@
+{
+  "smoking": {
+    "sounds": [
+      "amariajuana:smoking_1"
+    ]
+  },
+  "smoking_cough": {
+    "sounds": [
+      "amariajuana:smoking_cough_1"
+    ]
+  },
+  "exhale": {
+    "sounds": [
+      "amariajuana:exhale_1"
+    ]
+  },
+  "discard": {
+    "sounds": [
+      "amariajuana:discard_1"
+    ]
+  }
+}
