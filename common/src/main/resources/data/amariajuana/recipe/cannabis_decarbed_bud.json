@@ -4,7 +4,7 @@
   "cookingtime": 300,
   "experience": 0.35,
   "ingredient": {
-    "item": "amariajuana:cannabis_ground_flower"
+    "item": "amariajuana:cannabis_ground_bud"
   },
   "result": {
     "id": "amariajuana:cannabis_decarbed_bud"

@@ -27,10 +27,10 @@ public final class ModItems {
 //    public static final RegistrySupplier<Item> CANNABIS_BUD_2 =
 //            register("cannabis_bud_2");
 
-    public static final RegistrySupplier<Item> CANNABIS_DECARBED_FLOWER =
+    public static final RegistrySupplier<Item> CANNABIS_DECARBED_BUD =
             register("cannabis_decarbed_bud");
-    public static final RegistrySupplier<Item> CANNABIS_GROUND_FLOWER =
-            register("cannabis_ground_flower");
+    public static final RegistrySupplier<Item> CANNABIS_GROUND_BUD =
+            register("cannabis_ground_bud");
     public static final RegistrySupplier<Item> CANNABUTTER =
             register("cannabutter");
 
@@ -79,8 +79,8 @@ public final class ModItems {
         CreativeTabRegistry.append(CreativeModeTabs.INGREDIENTS,
                 CANNABIS_SEED,
                 CANNABIS_BUD,
-                CANNABIS_DECARBED_FLOWER,
-                CANNABIS_GROUND_FLOWER,
+                CANNABIS_DECARBED_BUD,
+                CANNABIS_GROUND_BUD,
                 CANNABUTTER,
                 CANNABIS_BROWNIE,
                 GRINDER,
