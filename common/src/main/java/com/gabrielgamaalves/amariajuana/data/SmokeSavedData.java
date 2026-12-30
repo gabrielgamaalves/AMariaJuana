@@ -63,9 +63,9 @@ public final class SmokeSavedData extends SavedData {
         return player(player).getTotalPuffs();
     }
 
-    public static int getPuffsInLastSeconds(ServerPlayer player, int seconds) {
+    public static int getPuffsInLastTicks(ServerPlayer player, int ticks) {
         long gameTime = player.serverLevel().getServer().overworld().getGameTime();
-        return player(player).getPuffsInLastSeconds(gameTime, seconds);
+        return player(player).getPuffsInLastTicks(gameTime, ticks);
     }
 
     @Override

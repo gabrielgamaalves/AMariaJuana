@@ -35,9 +35,9 @@ public final class PlayerSmokeData {
         return totalPuffs;
     }
 
-    /** Puxadas completas na janela movel de {@code seconds} que termina em {@code gameTime}. */
-    public int getPuffsInLastSeconds(long gameTime, int seconds) {
-        long windowTicks = seconds * 20L;
+    /** Puxadas completas na janela movel de {@code ticks} que termina em {@code gameTime}. */
+    public int getPuffsInLastTicks(long gameTime, int ticks) {
+        long windowTicks = ticks;
         int count = 0;
 
         for (long tick : recentPuffTicks) {
